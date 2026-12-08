@@ -1,0 +1,222 @@
+[
+  {
+    "kode": "TC-01",
+    "kebutuhan": "FR-01",
+    "kelas": "Valid",
+    "skenario": "Memasukkan kata kunci satu kata \"sabar\"",
+    "harapan": "Halaman menampilkan daftar ayat hasil pencarian",
+    "hasil": "Valid",
+    "catatan": "HTTP 200, 92 ayat ditemukan",
+    "durasi": 0.0998
+  },
+  {
+    "kode": "TC-02",
+    "kebutuhan": "FR-01",
+    "kelas": "Valid",
+    "skenario": "Memasukkan kata kunci berupa frasa \"menafkahkan harta di jalan Allah\"",
+    "harapan": "Halaman menampilkan daftar ayat hasil pencarian",
+    "hasil": "Valid",
+    "catatan": "HTTP 200, 2375 ayat ditemukan",
+    "durasi": 0.0286
+  },
+  {
+    "kode": "TC-03",
+    "kebutuhan": "FR-01",
+    "kelas": "Valid",
+    "skenario": "Memasukkan kata kunci berhuruf kapital \"SABAR\"",
+    "harapan": "Hasil sama dengan kata kunci huruf kecil \"sabar\"",
+    "hasil": "Valid",
+    "catatan": "SABAR=92 ayat, sabar=92 ayat, urutan sama: True",
+    "durasi": 0.0013
+  },
+  {
+    "kode": "TC-04",
+    "kebutuhan": "FR-01",
+    "kelas": "Batas",
+    "skenario": "Memasukkan kata kunci sangat panjang (\"sabar\" diulang 200 kali)",
+    "harapan": "Sistem tetap menampilkan hasil tanpa error",
+    "hasil": "Valid",
+    "catatan": "HTTP 200, 92 ayat ditemukan, tanpa error",
+    "durasi": 0.0044
+  },
+  {
+    "kode": "TC-05",
+    "kebutuhan": "FR-02",
+    "kelas": "Tidak valid",
+    "skenario": "Menekan tombol Cari dengan kolom kosong",
+    "harapan": "Tidak ada pencarian dijalankan dan pesan peringatan diberikan",
+    "hasil": "Valid",
+    "catatan": "Pesan: \"Kata kunci tidak boleh kosong.\"; halaman web tetap di beranda tanpa hasil",
+    "durasi": 0.0004
+  },
+  {
+    "kode": "TC-06",
+    "kebutuhan": "FR-02",
+    "kelas": "Tidak valid",
+    "skenario": "Memasukkan spasi saja",
+    "harapan": "Halaman menampilkan pesan \"Kata kunci tidak boleh kosong.\"",
+    "hasil": "Valid",
+    "catatan": "Pesan tampil: \"Kata kunci tidak boleh kosong.\"",
+    "durasi": 0.0005
+  },
+  {
+    "kode": "TC-07",
+    "kebutuhan": "FR-02",
+    "kelas": "Tidak valid",
+    "skenario": "Memasukkan simbol \"@#$%^&*()!!\"",
+    "harapan": "Sistem tidak error dan menampilkan pesan bahwa kata kunci tidak bermakna",
+    "hasil": "Valid",
+    "catatan": "HTTP 200, pesan tampil: \"Kata kunci tidak mengandung kata bermakna yang dapat dicari.\"",
+    "durasi": 0.0006
+  },
+  {
+    "kode": "TC-08",
+    "kebutuhan": "FR-02",
+    "kelas": "Tidak valid",
+    "skenario": "Memasukkan kata kunci yang seluruhnya stop word \"yang dan di ke dari\"",
+    "harapan": "Pencarian ditolak dan pesan ditampilkan, bukan seluruh korpus",
+    "hasil": "Valid",
+    "catatan": "Token tersisa: [], pesan ditampilkan",
+    "durasi": 0.0003
+  },
+  {
+    "kode": "TC-09",
+    "kebutuhan": "FR-03",
+    "kelas": "Valid",
+    "skenario": "Memeriksa urutan seluruh hasil kata kunci \"orang yang beriman\"",
+    "harapan": "Skor setiap ayat tidak lebih kecil dari skor ayat sesudahnya",
+    "hasil": "Valid",
+    "catatan": "2609 ayat terurut menurun, skor tertinggi 1.723",
+    "durasi": 0.0121
+  },
+  {
+    "kode": "TC-10",
+    "kebutuhan": "FR-03",
+    "kelas": "Valid",
+    "skenario": "Memasukkan frasa \"menafkahkan harta di jalan Allah\"",
+    "harapan": "Ayat teratas memuat jumlah token kata kunci terbanyak",
+    "hasil": "Valid",
+    "catatan": "Ayat teratas cocok 3 dari 4 token; cakupan maksimum di seluruh hasil 3",
+    "durasi": 0.0098
+  },
+  {
+    "kode": "TC-11",
+    "kebutuhan": "FR-04",
+    "kelas": "Valid",
+    "skenario": "Memeriksa kelengkapan informasi hasil kata kunci \"riba\"",
+    "harapan": "Setiap hasil memuat nama surah, nomor surah, nomor ayat, teks Arab, terjemahan, dan skor",
+    "hasil": "Valid",
+    "catatan": "6 hasil lengkap; contoh tampil: QS Al-Baqarah [2:276]",
+    "durasi": 0.0026
+  },
+  {
+    "kode": "TC-12",
+    "kebutuhan": "FR-05",
+    "kelas": "Valid",
+    "skenario": "Memilih Merge Sort lalu Quick Sort untuk kata kunci \"hari kiamat\"",
+    "harapan": "Halaman menampilkan algoritma yang dipilih dan urutan skor keduanya identik",
+    "hasil": "Valid",
+    "catatan": "540 ayat, urutan skor identik: True; label algoritma sesuai pilihan",
+    "durasi": 0.0129
+  },
+  {
+    "kode": "TC-13",
+    "kebutuhan": "FR-05",
+    "kelas": "Tidak valid",
+    "skenario": "Mengirim nilai algoritma tidak dikenal (algo=bubble) melalui URL",
+    "harapan": "Sistem tidak error dan memakai Merge Sort sebagai bawaan",
+    "hasil": "Valid",
+    "catatan": "HTTP 200, sistem kembali ke Merge Sort",
+    "durasi": 0.0026
+  },
+  {
+    "kode": "TC-14",
+    "kebutuhan": "FR-06",
+    "kelas": "Valid",
+    "skenario": "Memeriksa sorotan kata pada hasil kata kunci \"sabar\"",
+    "harapan": "Kata berakar \"sabar\", termasuk bentuk berimbuhan, disorot pada terjemahan",
+    "hasil": "Valid",
+    "catatan": "26 kata disorot, termasuk bentuk berimbuhan: bersabar, bersabarlah, kesabaran, kesabaranmu",
+    "durasi": 0.0026
+  },
+  {
+    "kode": "TC-15",
+    "kebutuhan": "FR-07",
+    "kelas": "Tidak valid",
+    "skenario": "Memasukkan kata yang tidak ada di korpus \"kompiuterisasi\"",
+    "harapan": "Halaman menampilkan pesan tidak ditemukan beserta saran kata kunci lain",
+    "hasil": "Valid",
+    "catatan": "Pesan tampil: \"Tidak ditemukan ayat yang sesuai dengan kata kunci.\", disertai saran kata kunci",
+    "durasi": 0.154
+  },
+  {
+    "kode": "TC-16",
+    "kebutuhan": "FR-08",
+    "kelas": "Valid",
+    "skenario": "Membuka detail ayat QS Ali 'Imran [3]:130",
+    "harapan": "Ayat tampil beserta tiga ayat sebelum dan sesudahnya",
+    "hasil": "Valid",
+    "catatan": "HTTP 200, QS Ali 'Imran [3:130] tampil dengan konteks ayat 127-133",
+    "durasi": 0.006
+  },
+  {
+    "kode": "TC-17",
+    "kebutuhan": "FR-08",
+    "kelas": "Tidak valid",
+    "skenario": "Membuka ayat atau surah yang tidak ada (2:999, 115:1, surah 0)",
+    "harapan": "Sistem menampilkan halaman tidak ditemukan (404), bukan error",
+    "hasil": "Valid",
+    "catatan": "/ayat/2/999 -> 404, /ayat/115/1 -> 404, /surah/0 -> 404",
+    "durasi": 0.0592
+  },
+  {
+    "kode": "TC-18",
+    "kebutuhan": "FR-09",
+    "kelas": "Valid",
+    "skenario": "Membuka halaman daftar surah dan surah Yasin",
+    "harapan": "Tampil 114 surah dengan kolom penyaring; surah Yasin tampil lengkap 83 ayat",
+    "hasil": "Valid",
+    "catatan": "114 surah tampil, kolom saring tersedia; surah 36 memuat 83 ayat",
+    "durasi": 0.1269
+  },
+  {
+    "kode": "TC-19",
+    "kebutuhan": "FR-10",
+    "kelas": "Valid",
+    "skenario": "Menekan tombol Reset setelah mencari \"sabar\"",
+    "harapan": "Kolom kata kunci kosong dan hasil sebelumnya hilang",
+    "hasil": "Valid",
+    "catatan": "Tombol Reset tersedia dan mengembalikan kolom kosong tanpa hasil",
+    "durasi": 0.0029
+  },
+  {
+    "kode": "TC-20",
+    "kebutuhan": "NFR-02",
+    "kelas": "Batas",
+    "skenario": "Mengukur waktu respons halaman untuk 12 kata kunci, termasuk \"Allah\"",
+    "harapan": "Setiap halaman hasil tampil dalam waktu kurang dari 3 detik",
+    "hasil": "Valid",
+    "catatan": "12 kueri; terlama \"menepati janji\" 0.217 detik (termasuk render halaman)",
+    "durasi": 0.4983
+  },
+  {
+    "kode": "TC-21",
+    "kebutuhan": "NFR-04",
+    "kelas": "Valid",
+    "skenario": "Memasukkan variasi imbuhan \"beribadah\", \"ibadah\", \"peribadatan\"",
+    "harapan": "Ketiganya menghasilkan himpunan ayat yang sama",
+    "hasil": "Valid",
+    "catatan": "beribadah=30, ibadah=30, peribadatan=30",
+    "durasi": 0.0169
+  },
+  {
+    "kode": "TC-22",
+    "kebutuhan": "NFR-04",
+    "kelas": "Valid",
+    "skenario": "Memasukkan varian ejaan serapan Arab (sholat/salat, rizki/rezeki, rahmat/rahmah)",
+    "harapan": "Setiap pasangan varian menghasilkan ayat yang sama",
+    "hasil": "Valid",
+    "catatan": "sholat/salat=93/93, rizki/rezeki=107/107, rahmat/rahmah=142/142",
+    "durasi": 0.2421
+  }
+]

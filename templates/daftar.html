@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block judul %}Daftar Surah{% endblock %}
+
+{% block hero %}
+<section class="hero hero-surah">
+  <h1 class="hero-judul-surah">Daftar surah</h1>
+  <p class="hero-sub">114 surah, dari Al-Fatihah sampai An-Nas</p>
+</section>
+{% endblock %}
+
+{% block isi %}
+<label for="saring" class="visually-hidden">Saring nama surah</label>
+<input id="saring" class="saring" type="text" placeholder="Saring nama surah, misalnya Yasin" autocomplete="off">
+
+<ol class="kisi-surah" id="kisi">
+  {% for s in surah %}
+    <li data-nama="{{ s.surah_name|lower }}">
+      <a href="/surah/{{ s.surah }}">
+        {% with nomor=s.surah %}{% include "_medali.html" %}{% endwith %}
+        <span class="ks-latin">
+          <span class="nama">{{ s.surah_name }}</span>
+          <span class="letak">{{ s.jumlah_ayat }} ayat</span>
+        </span>
+        <span class="ks-arab" lang="ar" dir="rtl">{{ s.surah_arab }}</span>
+      </a>
+    </li>
+  {% endfor %}
+</ol>
+<p class="catatan" id="nihil" hidden>Tidak ada surah dengan nama itu.</p>
+
+<script>
+  (function () {
+    var input = document.getElementById("saring");
+    var baris = document.querySelectorAll("#kisi li");
+    var nihil = document.getElementById("nihil");
+    input.addEventListener("input", function () {
+      var q = input.value.toLowerCase().replace(/[^a-z]/g, "");
+      var ada = 0;
+      baris.forEach(function (li) {
+        var nama = li.dataset.nama.replace(/[^a-z]/g, "");
+        var cocok = nama.indexOf(q) !== -1;
+        li.hidden = !cocok;
+        if (cocok) ada++;
+      });
+      nihil.hidden = ada > 0;
+    });
+  })();
+</script>
+{% endblock %}

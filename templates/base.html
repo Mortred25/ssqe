@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block judul %}Pencarian Ayat Al-Qur'an{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="{% block kelas_body %}{% endblock %}">
+
+  <header class="atas">
+    <div class="atas-isi">
+      <a href="/" class="merek">
+        <span class="merek-arab" lang="ar" dir="rtl">القرآن</span>
+        <span class="merek-latin">Pencarian Ayat</span>
+      </a>
+      <nav class="nav" aria-label="Navigasi utama">
+        <a href="/" class="{% if request.path == '/' %}aktif{% endif %}">Cari ayat</a>
+        <a href="/daftar-surah" class="{% if request.path.startswith('/daftar') or request.path.startswith('/surah') %}aktif{% endif %}">Daftar surah</a>
+      </nav>
+    </div>
+    {% block hero %}{% endblock %}
+  </header>
+
+  <main class="halaman">
+    {% block isi %}{% endblock %}
+  </main>
+
+  <footer class="bawah">
+    <p>Tugas Akhir Program Studi S1 Rekayasa Perangkat Lunak, Universitas Telkom</p>
+    <p class="bawah-kecil">Pencarian berjalan pada terjemahan Bahasa Indonesia. Teks Arab ditampilkan sebagai rujukan bacaan.</p>
+  </footer>
+
+  {% block skrip %}{% endblock %}
+</body>
+</html>

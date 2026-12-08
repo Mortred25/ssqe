@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block judul %}{{ target.surah_name }} ayat {{ target.ayat }}{% endblock %}
+
+{% block hero %}
+<section class="hero hero-surah">
+  <a class="kembali" href="{% if kata_kunci %}/?q={{ kata_kunci | urlencode }}&algo={{ algoritma }}{% else %}/{% endif %}">
+    {% if kata_kunci %}Kembali ke hasil "{{ kata_kunci }}"{% else %}Kembali ke pencarian{% endif %}
+  </a>
+  <p class="hero-arab" lang="ar" dir="rtl">{{ target.surah_arab }}</p>
+  <h1 class="hero-judul-surah">{{ target.surah_name }}, ayat {{ target.ayat }}</h1>
+  <p class="hero-sub">Surah ke-{{ target.surah }} dari 114, berisi {{ jumlah_ayat }} ayat</p>
+</section>
+{% endblock %}
+
+{% block isi %}
+
+<article class="sorotan">
+  {% if target.arab %}<p class="arab arab-besar" lang="ar" dir="rtl">{{ target.arab }}</p>{% endif %}
+  <p class="terjemah terjemah-besar">{{ target.teks }}</p>
+</article>
+
+<section>
+  <h2 class="judul-bagian">Ayat sebelum dan sesudahnya</h2>
+  <ol class="bacaan">
+    {% for a in konteks %}
+      <li class="{% if a.ayat == target.ayat %}sedang-dibaca{% endif %}">
+        {% with nomor=a.ayat, kelas_medali=('medali-emas' if a.ayat == target.ayat else '') %}{% include "_medali.html" %}{% endwith %}
+        <div class="bacaan-isi">
+          {% if a.arab %}<p class="arab" lang="ar" dir="rtl">{{ a.arab }}</p>{% endif %}
+          <p class="terjemah">{{ a.teks }}</p>
+        </div>
+      </li>
+    {% endfor %}
+  </ol>
+</section>
+
+<div class="aksi">
+  <a class="tombol" href="/surah/{{ target.surah }}?ayat={{ target.ayat }}{% if kata_kunci %}&q={{ kata_kunci | urlencode }}{% endif %}">Baca surah {{ target.surah_name }} lengkap</a>
+</div>
+
+{% endblock %}

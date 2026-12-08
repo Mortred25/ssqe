@@ -1,0 +1,72 @@
+{% set p = hasil.perbandingan %}
+{% set m = p.metrik.merge %}
+{% set k = p.metrik.quick %}
+<section class="sort-panel" aria-labelledby="sort-judul">
+  <div class="sort-heading">
+    <span class="sort-eyebrow">ANALISIS SSQE · MODUL SORT</span>
+    <h2 id="sort-judul">Perbandingan algoritma</h2>
+    <p>Kata kunci <strong>“{{ kata_kunci }}”</strong> · {{ p.jumlah|ribuan }} kandidat yang sama, sebelum pembatasan 20 hasil.</p>
+  </div>
+  <div class="sort-kartu-grid">
+    {% for nama, label, metrik, desc in [('merge', 'Merge Sort', m, 'Divide & merge · stabil'), ('quick', 'Quick Sort', k, 'Median of three · tidak stabil')] %}
+    <article class="sort-kartu sort-{{ nama }}">
+      <div class="sort-kartu-title"><h3>{{ label }}</h3>{% if algoritma == nama %}<span class="sort-label">Dipilih</span>{% endif %}</div>
+      <p>{{ desc }}</p>
+      <strong class="sort-angka">{{ '%.4f'|format(metrik.ms) }} <small>ms</small></strong>
+      <span class="sort-muted">Median {{ p.ulangan }} kali sorting</span>
+      <div class="sort-bar" aria-hidden="true"><span style="width: {{ (metrik.ms / ([m.ms,k.ms]|max) * 100) if ([m.ms,k.ms]|max) else 0 }}%"></span></div>
+      <a class="sort-link" href="{{ url_for('beranda', q=kata_kunci, algo=nama, banding=1) }}">Gunakan {{ label }}</a>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="sort-note">{% if m.ms < k.ms %}Merge Sort lebih singkat{% elif k.ms < m.ms %}Quick Sort lebih singkat{% else %}Waktu keduanya sama{% endif %} pada pengukuran ini (selisih {{ '%.4f'|format((m.ms-k.ms)|abs) }} ms). Waktu hanya mencakup sorting, bukan pencarian, TF-IDF, analisis operasi, atau render halaman. Hasil dapat berubah setiap pengujian.</p>
+  <div class="sort-table-wrap">
+    <table class="sort-table">
+      <thead><tr><th scope="col">Aspek</th><th scope="col">Merge Sort</th><th scope="col">Quick Sort</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Perbandingan skor*</th><td>{{ m.banding|ribuan }}</td><td>{{ k.banding|ribuan }}</td></tr>
+        <tr><th scope="row">Pembagian</th><td>{{ m.bagi|ribuan }}</td><td>—</td></tr>
+        <tr><th scope="row">Penggabungan</th><td>{{ m.gabung|ribuan }}</td><td>—</td></tr>
+        <tr><th scope="row">Partisi</th><td>—</td><td>{{ k.partisi|ribuan }}</td></tr>
+        <tr><th scope="row">Pertukaran posisi</th><td>—</td><td>{{ k.tukar|ribuan }}</td></tr>
+        <tr><th scope="row">Rata-rata</th><td>O(n log n)</td><td>O(n log n)</td></tr>
+        <tr><th scope="row">Kasus terburuk</th><td>O(n log n)</td><td>O(n²)</td></tr>
+        <tr><th scope="row">Stabilitas</th><td>Stabil</td><td>Tidak stabil</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sort-muted">* Perbandingan pada tahap merge/partisi, tidak termasuk pemilihan pivot. Pertukaran dengan indeks yang sama tidak dihitung. Tanda — berarti operasi tidak berlaku.</p>
+  <div class="sort-check">
+    <h3>Konsistensi hasil</h3>
+    <p>Himpunan ayat: <strong>{{ 'Identik' if p.ayat_sama else 'Berbeda' }}</strong> · Urutan skor: <strong>{{ 'Identik' if p.skor_sama else 'Berbeda' }}</strong></p>
+    <p>{{ p.jumlah_ikat|ribuan }} ayat berbagi skor dengan ayat lain; {{ p.jumlah_beda|ribuan }} ayat berubah posisi. Merge Sort mempertahankan urutan awal kandidat saat skor sama; Quick Sort tidak menjaminnya.</p>
+    {% if p.contoh_beda %}
+    <details class="sort-details"><summary>Lihat contoh perubahan peringkat</summary>
+      <table class="sort-table"><thead><tr><th>Surah:ayat</th><th>Skor</th><th>Merge</th><th>Quick</th></tr></thead><tbody>
+      {% for a in p.contoh_beda %}<tr><td>{{ a.rujukan }}</td><td>{{ '%.6f'|format(a.skor) }}</td><td>{{ a.merge }}</td><td>{{ a.quick }}</td></tr>{% endfor %}
+      </tbody></table>
+    </details>
+    {% endif %}
+  </div>
+  <div class="sort-visual" id="sort-visual">
+    <h3>Visualisasi langkah sorting</h3>
+    <p>Simulasi ulang pada {{ p.sampel }} kandidat pertama sebelum sorting (bukan seluruh kandidat). Kedua algoritma memakai sampel yang sama.</p>
+    <div class="sort-tabs" role="group" aria-label="Algoritma visualisasi">
+      <button type="button" data-sort="merge" aria-pressed="true">Merge Sort</button>
+      <button type="button" data-sort="quick" aria-pressed="false">Quick Sort</button>
+    </div>
+    <p id="sort-step-title" aria-live="polite">Data awal sampel</p>
+    <div id="sort-groups" class="sort-groups" aria-label="Kelompok skor ayat">
+      {% for grup in p.jejak.merge[0].kelompok %}<div class="sort-group">{% for a in grup %}<div class="sort-tile"><strong>{{ '%.6f'|format(a.skor) }}</strong><span>{{ a.rujukan }}</span></div>{% endfor %}</div>{% endfor %}
+    </div>
+    <p class="sort-muted">Angka atas: skor (6 desimal pada visualisasi interaktif); angka bawah: surah:ayat. Pivot ditandai emas.</p>
+    <div class="sort-controls">
+      <button id="sort-prev" type="button">‹ Sebelumnya</button>
+      <span id="sort-counter" aria-live="polite">1 / {{ p.jejak.merge|length }}</span>
+      <button id="sort-next" type="button">Berikutnya ›</button>
+    </div>
+    <div class="sort-controls"><button id="sort-play" type="button">Putar otomatis</button><button id="sort-reset" type="button">Ulangi</button></div>
+    <script type="application/json" id="sort-data">{{ p.jejak|tojson }}</script>
+  </div>
+</section>
+<h2 class="sort-results-title">Hasil pencarian · {{ 'Merge Sort' if algoritma == 'merge' else 'Quick Sort' }}</h2>

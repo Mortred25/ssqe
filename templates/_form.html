@@ -1,0 +1,14 @@
+<form id="form-cari" class="cari" method="get" action="/" role="search">
+  <label for="q" class="visually-hidden">Kata kunci</label>
+  <svg class="cari-ikon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="q" type="text" name="q" value="{{ kata_kunci }}"
+         placeholder="Tulis kata kunci, misalnya sabar atau riba"
+         autocomplete="off" {% if autofokus %}autofocus{% endif %}>
+  <label for="algo" class="visually-hidden">Algoritma pengurutan</label>
+  <select id="algo" name="algo">
+    <option value="merge" {% if algoritma == 'merge' %}selected{% endif %}>Merge Sort</option>
+    <option value="quick" {% if algoritma == 'quick' %}selected{% endif %}>Quick Sort</option>
+  </select>
+  {% if kata_kunci %}<a class="reset" href="/" title="Kosongkan kata kunci dan mulai pencarian baru">Reset</a>{% endif %}
+  <button type="submit">Cari</button>
+</form>

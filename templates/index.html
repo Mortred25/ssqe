@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block kelas_body %}{% if not hasil %}beranda{% endif %}{% endblock %}
+
+{% block hero %}
+<section class="hero {% if hasil %}hero-ringkas{% endif %}">
+  {% if not hasil %}
+    <h1 class="hero-judul">Temukan ayat dari kata yang kamu ingat.</h1>
+    <p class="hero-sub">Cari di {{ total_ayat|ribuan }} ayat terjemahan Bahasa Indonesia, diurutkan dari yang paling relevan.</p>
+  {% endif %}
+  {% set autofokus = not hasil %}
+  {% include "_form.html" %}
+  <div class="sort-pilihan">
+    <p id="sort-info" aria-live="polite">{% if algoritma == 'merge' %}Merge Sort: membagi data, lalu menggabungkannya secara terurut. Stabil.{% else %}Quick Sort: memilih pivot, lalu mempartisi data. Tidak stabil.{% endif %}</p>
+    <button type="submit" form="form-cari" name="banding" value="1" class="sort-banding">Bandingkan Merge Sort &amp; Quick Sort</button>
+  </div>
+  {% if not hasil %}
+    <div class="saran" aria-label="Contoh kata kunci">
+      {% for c in contoh %}
+        <a href="/?q={{ c | urlencode }}&algo={{ algoritma }}">{{ c }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block isi %}
+
+{% if not hasil %}
+  <section class="alur">
+    <h2>Bagaimana ayat ditemukan</h2>
+    <ol>
+      <li>
+        <h3>Kata kunci dirapikan</h3>
+        <p>Kata umum seperti "yang" dan "dan" dibuang, lalu imbuhan dilepas. "Bersabarlah" dan "kesabaran" sama-sama dibaca sebagai "sabar".</p>
+      </li>
+      <li>
+        <h3>Ayat dicocokkan</h3>
+        <p>Akar kata dicari di indeks {{ total_token|ribuan }} kata unik dari seluruh terjemahan.</p>
+      </li>
+      <li>
+        <h3>Relevansi dihitung</h3>
+        <p>Setiap ayat diberi skor TF-IDF. Kata yang jarang muncul di Al-Qur'an diberi bobot lebih tinggi.</p>
+      </li>
+      <li>
+        <h3>Hasil diurutkan</h3>
+        <p>Ayat disusun dari skor tertinggi dengan Merge Sort atau Quick Sort, sesuai pilihanmu.</p>
+      </li>
+    </ol>
+  </section>
+
+{% elif hasil.pesan %}
+  <div class="kosong">
+    <p class="kosong-judul">{{ hasil.pesan }}</p>
+    <p>Coba kata yang lebih umum, atau salah satu dari ini:</p>
+    <div class="saran saran-terang">
+      {% for c in contoh[:6] %}
+        <a href="/?q={{ c | urlencode }}&algo={{ algoritma }}">{{ c }}</a>
+      {% endfor %}
+    </div>
+  </div>
+
+{% else %}
+  <div class="ringkasan">
+    <p><strong>{{ hasil.jumlah|ribuan }} ayat</strong> ditemukan dalam {{ hasil.waktu }} detik, diurutkan dengan {{ 'Merge Sort' if hasil.algoritma == 'merge' else 'Quick Sort' }}.</p>
+    <p class="token">
+      Dicari sebagai:
+      {% for t in hasil.token %}<span class="tag">{{ t }}</span>{% endfor %}
+    </p>
+  </div>
+
+  {% if hasil.perbandingan %}
+    {% include "_perbandingan.html" %}
+  {% endif %}
+
+  {% set skor_puncak = hasil.hasil[0].skor if hasil.hasil else 1 %}
+  <ol class="hasil">
+    {% for a in hasil.hasil %}
+      <li>
+        <a class="butir" href="/ayat/{{ a.surah }}/{{ a.ayat }}?q={{ kata_kunci | urlencode }}&algo={{ algoritma }}">
+          <div class="butir-kepala">
+            {% with nomor=a.ayat %}{% include "_medali.html" %}{% endwith %}
+            <div class="butir-rujukan">
+              <span class="nama">{{ a.surah_name }}</span>
+              <span class="letak">Surah {{ a.surah }}, ayat {{ a.ayat }}</span>
+            </div>
+            <div class="relevansi" title="Skor TF-IDF {{ '%.4f'|format(a.skor) }}">
+              <span class="relevansi-batang"><span style="width: {{ (a.skor / skor_puncak * 100)|round(1) }}%"></span></span>
+              <span class="relevansi-angka">{{ '%.3f'|format(a.skor) }}</span>
+            </div>
+          </div>
+          {% if a.arab %}<p class="arab" lang="ar" dir="rtl">{{ a.arab }}</p>{% endif %}
+          <p class="terjemah">{{ a.teks | sorot_kata(hasil.token) }}</p>
+        </a>
+      </li>
+    {% endfor %}
+  </ol>
+
+  {% if hasil.jumlah > hasil.hasil|length %}
+    <p class="catatan">Menampilkan {{ hasil.hasil|length }} ayat teratas dari {{ hasil.jumlah|ribuan }}. Tambahkan kata kunci untuk mempersempit hasil.</p>
+  {% endif %}
+{% endif %}
+
+{% endblock %}
+
+{% block skrip %}<script src="{{ url_for('static', filename='sorting.js') }}" defer></script>{% endblock %}

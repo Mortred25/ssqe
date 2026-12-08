@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block judul %}Surah {{ nama }}{% endblock %}
+
+{% block hero %}
+<section class="hero hero-surah">
+  <a class="kembali" href="{% if kata_kunci %}/?q={{ kata_kunci | urlencode }}{% else %}/daftar-surah{% endif %}">
+    {% if kata_kunci %}Kembali ke hasil "{{ kata_kunci }}"{% else %}Kembali ke daftar surah{% endif %}
+  </a>
+  <p class="hero-arab" lang="ar" dir="rtl">{{ daftar[0].surah_arab }}</p>
+  <h1 class="hero-judul-surah">{{ nama }}</h1>
+  <p class="hero-sub">Surah ke-{{ surah }} dari 114, berisi {{ daftar|length }} ayat</p>
+</section>
+{% endblock %}
+
+{% block isi %}
+
+{% if surah != 1 and surah != 9 %}
+  <p class="basmalah" lang="ar" dir="rtl">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+{% endif %}
+
+<ol class="bacaan">
+  {% for a in daftar %}
+    <li id="ayat-{{ a.ayat }}" class="{% if sorot and a.ayat == sorot %}sedang-dibaca{% endif %}">
+      {% with nomor=a.ayat, kelas_medali=('medali-emas' if sorot and a.ayat == sorot else '') %}{% include "_medali.html" %}{% endwith %}
+      <div class="bacaan-isi">
+        {% if a.arab %}<p class="arab" lang="ar" dir="rtl">{{ a.arab }}</p>{% endif %}
+        <p class="terjemah">{{ a.teks }}</p>
+      </div>
+    </li>
+  {% endfor %}
+</ol>
+
+<nav class="antar-surah" aria-label="Surah lain">
+  {% if surah > 1 %}<a href="/surah/{{ surah - 1 }}">Surah sebelumnya</a>{% else %}<span></span>{% endif %}
+  {% if surah < 114 %}<a href="/surah/{{ surah + 1 }}">Surah berikutnya</a>{% endif %}
+</nav>
+
+{% if sorot %}
+<script>
+  (function () {
+    var el = document.getElementById("ayat-{{ sorot }}");
+    if (el) el.scrollIntoView({ block: "center" });
+  })();
+</script>
+{% endif %}
+
+{% endblock %}
